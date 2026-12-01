@@ -1,3 +1,4 @@
+import { moveName } from '../animations/moves.js';
 // Dövüş ekranı arayüzü: can çubukları, zaman, özel güç, kombinasyon sayacı, anonslar
 export class HUD {
   constructor(root, game) {
@@ -157,7 +158,7 @@ export class HUD {
     c.clearRect(0, 0, 160, 160);
     const src = this.game.faceCanvas(f.def);
     if (src) c.drawImage(src, 70, 80, 372, 470, 0, 0, 160, 160 * 470 / 372);
-    e.querySelector('.sc-text').textContent = f.move ? f.move.name.toUpperCase() : '';
+    e.querySelector('.sc-text').textContent = f.move ? moveName(f.def, f.move).toUpperCase() : '';
     e.style.setProperty('--c', f.def.color);
     e.classList.toggle('right', f.index === 1);
     e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');

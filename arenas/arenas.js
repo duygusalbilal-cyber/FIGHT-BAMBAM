@@ -213,7 +213,7 @@ const BUILDERS = {
     const flash = new THREE.PointLight(0xffffff, 0, 12);
     g.add(flash);
     return {
-      half, ambience: 'crowd', reverb: 0.3, crowd: cr,
+      half, ambience: 'crowd', reverb: 0.3, crowd: cr, rimA: 0xff5a4a, rimB: 0x4a8aff, rimI: 2.0,
       fog: { color: 0x050508, near: 14, far: 60 },
       grade: { tint: 0xfff4ea, contrast: 1.12, saturation: 1.12, vignette: 0.45, exposure: 1.0, bloom: 0.55, bloomThreshold: 0.8 },
       update(t) {
@@ -305,7 +305,7 @@ const BUILDERS = {
       g.add(rain);
     }
     return {
-      half, ambience: 'city', reverb: 0.1,
+      half, ambience: 'city', reverb: 0.1, rimA: 0xff2bd6, rimB: 0x22c7ff, rimI: 2.2,
       fog: { color: 0x0a1024, near: 12, far: 90 },
       grade: { tint: 0xd8e4ff, contrast: 1.14, saturation: 1.15, vignette: 0.5, exposure: 1.05, bloom: 0.8, bloomThreshold: 0.7 },
       update(t, dt) {
@@ -382,14 +382,20 @@ const BUILDERS = {
     for (let i = -2; i <= 2; i++) for (const z of [-2, 2]) {
       const p = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.35), panel); p.rotation.x = Math.PI / 2; p.position.set(i * 3.5, 6.9, z); g.add(p);
     }
+    const gymCrowd = crowd(g, [24, 40, 60, 80][q.envDetail] || 40, i => {
+      const r = Math.random();
+      if (r < 0.6) return new THREE.Vector3((Math.random() - 0.5) * 14, 0, -3.2 - Math.random() * 2.2);
+      const s2 = r < 0.8 ? -1 : 1;
+      return new THREE.Vector3(s2 * (7 + Math.random() * 2), 0, (Math.random() - 0.5) * 4);
+    }, [0x2a3a6a, 0x6a2a2a, 0x444444, 0x2a5a3a, 0xd0d0d0]);
     keyLight(g, 0xffffff, 2.6, [3, 10, 5], q.shadowSize, q.shadows);
     g.add(new THREE.HemisphereLight(0xfff6ea, 0x6a5a48, 1.0));
     const winLight = new THREE.DirectionalLight(0xcfe6ff, 0.9); winLight.position.set(0, 4, -10); g.add(winLight);
     return {
-      half, ambience: 'gym', reverb: 0.35,
+      half, ambience: 'gym', reverb: 0.35, crowd: gymCrowd, rimA: 0xffe0c0, rimB: 0xc0e0ff, rimI: 1.0,
       fog: { color: 0xd8dde3, near: 18, far: 70 },
       grade: { tint: 0xfff8f0, contrast: 1.05, saturation: 1.05, vignette: 0.3, exposure: 0.95, bloom: 0.3, bloomThreshold: 0.92 },
-      update(t) { bags.forEach(b => { b.pivot.rotation.z = Math.sin(t * 0.9 + b.ph) * 0.03; b.pivot.rotation.x = Math.sin(t * 0.7 + b.ph) * 0.02; }); },
+      update(t) { gymCrowd.update(t); bags.forEach(b => { b.pivot.rotation.z = Math.sin(t * 0.9 + b.ph) * 0.03; b.pivot.rotation.x = Math.sin(t * 0.7 + b.ph) * 0.02; }); },
     };
   },
 
@@ -449,7 +455,7 @@ const BUILDERS = {
     }, [0x2a2a2a, 0x3a2a22, 0x1a1a22, 0x4a3a2a]);
     if (q.envDetail >= 1) lightCone(g, new THREE.Vector3(0, 4.2, 0.2), new THREE.Vector3(0, 0, 0.2), 0xffb070, 4.5, 2.2, 0.06);
     return {
-      half, ambience: 'club', reverb: 0.5, crowd: cr,
+      half, ambience: 'club', reverb: 0.5, crowd: cr, rimA: 0xff4a1a, rimB: 0xffb070, rimI: 1.8,
       fog: { color: 0x120806, near: 6, far: 30 },
       grade: { tint: 0xffe2c8, contrast: 1.2, saturation: 0.95, vignette: 0.6, exposure: 1.05, bloom: 0.7, bloomThreshold: 0.75 },
       update(t) {
@@ -513,14 +519,19 @@ const BUILDERS = {
       const flame = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false })); flame.position.set(x, 2.35, -2); flame.scale.y = 1.6; g.add(flame);
       torches.push({ fire, flame, ph: Math.random() * 10 });
     }
+    const outCrowd = crowd(g, [30, 50, 80, 110][q.envDetail] || 50, i => {
+      const a = -Math.PI * (0.1 + Math.random() * 0.8);
+      const d = 9.2 + Math.random() * 3;
+      return new THREE.Vector3(Math.cos(a) * d, 0, Math.sin(a) * d);
+    }, [0x5a3a2a, 0x3a4a2a, 0x6a5a3a, 0x2a2a3a, 0x8a2a1a]);
     keyLight(g, 0xffc890, 3.0, [12, 6, -8], q.shadowSize, q.shadows);
     g.add(new THREE.HemisphereLight(0x8aa0e0, 0x5a3a20, 0.85));
     const fill = new THREE.DirectionalLight(0x8090ff, 0.5); fill.position.set(-5, 4, 8); g.add(fill);
     return {
-      half, ambience: 'wind', reverb: 0.05,
+      half, ambience: 'wind', reverb: 0.05, crowd: outCrowd, rimA: 0xffb060, rimB: 0x8090ff,
       fog: { color: 0xd08a6a, near: 30, far: 160 },
       grade: { tint: 0xffefd8, contrast: 1.08, saturation: 1.15, vignette: 0.35, exposure: 1.0, bloom: 0.5, bloomThreshold: 0.85 },
-      update(t) { torches.forEach(tr => { tr.fire.intensity = 10 + Math.sin(t * 13 + tr.ph) * 2 + Math.random() * 2; tr.flame.scale.y = 1.4 + Math.sin(t * 17 + tr.ph) * 0.3; }); },
+      update(t) { outCrowd.update(t); torches.forEach(tr => { tr.fire.intensity = 10 + Math.sin(t * 13 + tr.ph) * 2 + Math.random() * 2; tr.flame.scale.y = 1.4 + Math.sin(t * 17 + tr.ph) * 0.3; }); },
       particles: 'embers',
     };
   },
@@ -578,7 +589,7 @@ const BUILDERS = {
     const rimA = new THREE.SpotLight(0xff3a9a, 50, 25, 0.5, 0.6); rimA.position.set(-6, 5, -5); rimA.target.position.set(0, 1, 0); g.add(rimA, rimA.target);
     const rimB = new THREE.SpotLight(0x3ab0ff, 50, 25, 0.5, 0.6); rimB.position.set(6, 5, -5); rimB.target.position.set(0, 1, 0); g.add(rimB, rimB.target);
     return {
-      half, ambience: 'void', reverb: 0.6,
+      half, ambience: 'void', reverb: 0.6, rimA: 0xff3a9a, rimB: 0x3ab0ff, rimI: 2.2,
       fog: { color: 0x0a0618, near: 20, far: 120 },
       grade: { tint: 0xf4eaff, contrast: 1.12, saturation: 1.2, vignette: 0.5, exposure: 1.0, bloom: 0.9, bloomThreshold: 0.65 },
       update(t) {

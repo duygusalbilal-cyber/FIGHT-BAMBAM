@@ -13,6 +13,7 @@ import { ModeManager } from './modes/modes.js';
 import { Match } from './modes/match.js';
 import { buildArena } from './arenas/arenas.js';
 import { Fighter } from './characters/fighter.js';
+import { buildFighterModel } from './characters/rig.js';
 import { ROSTER, getCharacter, saveCustom } from './characters/roster.js';
 import { buildFaceFromPhoto, placeholderFace, loadImage, composeFace } from './characters/face.js';
 
@@ -165,21 +166,85 @@ class Game {
     if (!f.cache[skin]) f.cache[skin] = composeFace(f.masked, skin);
     return f.cache[skin];
   }
-  faceCanvas(def) { const c = this.faceFor(def); return c && c.canvas; }
+  faceCanvas(def) {
+    if (this.hasPhoto(def.id)) { const c = this.faceFor(def); return c && c.canvas; }
+    try { return this.portraitCanvas(def); } catch (e) { console.warn(e); const c = this.faceFor(def); return c && c.canvas; }
+  }
 
   applyFaces(fighters) {
     for (const f of fighters) {
-      const face = this.faceFor(f.def);
-      if (!face) continue;
-      f.model.setFace(face.texture);
       const d = f.def;
+      const photo = this.hasPhoto(d.id);
+      f.model.setPhotoMode(photo);
+      if (photo) {
+        const face = this.faceFor(d);
+        if (face) f.model.setFace(face.texture);
+      }
       f.model.setSkin(d.skin);
       if (d.hair) f.model.setHair(d.hair);
       if (d.variant === 'shadow') {
-        f.model.mats.face.color.set(0xb8a8d8);
-        f.model.mats.skin.color.multiply(new THREE.Color(0xb8a8d8));
+        const tint = new THREE.Color(0xb8a8d8);
+        f.model.mats.face.color.set(tint);
+        f.model.mats.skin.color.multiply(tint);
+        f.model.sculpted.headMat.color.multiply(tint);
       }
     }
+  }
+
+  // 3D kafadan portre: menü kartları ve HUD için (512x768 yüz dokusu düzeninde)
+  portraitCanvas(def) {
+    const key = [def.id, def.skin, def.hair, def.hairStyle, def.beard, def.variant || ''].join('|');
+    this.portraits = this.portraits || {};
+    if (this.portraits[key]) return this.portraits[key];
+    const r = this.engine.renderer;
+    const W = 512, H = 768;
+    const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
+    rt.texture.colorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Scene();
+    scene.environment = this.engine.envMap;
+    const model = buildFighterModel(def);
+    model.setPhotoMode(false);
+    if (def.variant === 'shadow') { const t = new THREE.Color(0xb8a8d8); model.mats.skin.color.multiply(t); model.sculpted.headMat.color.multiply(t); }
+    model.blob.visible = false;
+    scene.add(model.root);
+    // Hafif sağa dönük portre pozu
+    model.joints.neck.rotation.y = -0.18; model.joints.head.rotation.set(-0.04, -0.12, 0);
+    model.joints.uArmL.rotation.z = 0.15; model.joints.uArmR.rotation.z = -0.15;
+    model.root.updateMatrixWorld(true);
+    const head = new THREE.Vector3(); model.headGroup.getWorldPosition(head);
+    const key1 = new THREE.DirectionalLight(0xfff0e0, 1.5); key1.position.set(head.x + 1, head.y + 1.2, 2); key1.target.position.copy(head);
+    const rim1 = new THREE.DirectionalLight(new THREE.Color(def.color || '#ffffff'), 1.6); rim1.position.set(head.x - 1.5, head.y + 0.4, -1.2); rim1.target.position.copy(head);
+    const rim2 = new THREE.DirectionalLight(0x9ac8ff, 0.8); rim2.position.set(head.x + 1.5, head.y + 0.2, -1); rim2.target.position.copy(head);
+    scene.add(key1, key1.target, rim1, rim1.target, rim2, rim2.target, new THREE.HemisphereLight(0xbfd0ff, 0x302018, 0.35));
+    scene.environmentIntensity = 0.5;
+    const cam = new THREE.PerspectiveCamera(24, W / H, 0.05, 10);
+    cam.position.set(head.x + 0.12, head.y + 0.02, head.z + 0.95);
+    cam.lookAt(head.x, head.y - 0.06, head.z);
+    const prevTarget = r.getRenderTarget(), prevTM = r.toneMapping;
+    r.setRenderTarget(rt);
+    r.setClearColor(0x000000, 0);
+    r.clear();
+    r.render(scene, cam);
+    const buf = new Uint8Array(W * H * 4);
+    r.readRenderTargetPixels(rt, 0, 0, W, H, buf);
+    r.setRenderTarget(prevTarget);
+    r.toneMapping = prevTM;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    const img = x.createImageData(W, H);
+    for (let y = 0; y < H; y++) img.data.set(buf.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);
+    // Arka plan: karakter rengiyle degrade
+    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+    const bx = bg.getContext('2d');
+    const g = bx.createRadialGradient(W / 2, H * 0.42, 40, W / 2, H * 0.5, W * 0.9);
+    g.addColorStop(0, def.color || '#444'); g.addColorStop(1, '#07070b');
+    bx.fillStyle = g; bx.fillRect(0, 0, W, H);
+    const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+    tmp.getContext('2d').putImageData(img, 0, 0);
+    bx.drawImage(tmp, 0, 0);
+    model.dispose(); rt.dispose();
+    this.portraits[key] = bg;
+    return bg;
   }
 
   // ---- Arena ----
@@ -187,6 +252,11 @@ class Game {
     if (this.arenaInfo && this.arenaInfo.id === id && !force) return;
     if (this.arenaInfo) { this.scene.remove(this.arenaInfo.group); this.arenaInfo.dispose(); }
     const info = buildArena(id, this.engine.preset);
+    // Karakterleri arka plandan ayıran kontur (rim) ışıkları
+    const rimA = new THREE.DirectionalLight(info.rimA || 0xffc8a0, info.rimI || 1.6); rimA.position.set(-6, 4, -7);
+    const rimB = new THREE.DirectionalLight(info.rimB || 0x9ac8ff, info.rimI || 1.6); rimB.position.set(6, 4, -7);
+    const front = new THREE.DirectionalLight(0xffffff, 0.35); front.position.set(0, 2, 8);
+    info.group.add(rimA, rimB, front);
     this.scene.add(info.group);
     this.arenaInfo = info;
     this.arena = info;

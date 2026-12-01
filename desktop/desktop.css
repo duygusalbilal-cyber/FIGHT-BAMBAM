@@ -35,3 +35,7 @@ body.is-desktop .timer { font-size: 56px; min-width: 96px; }
 body.is-desktop .hud-bottom { left: 40px; right: 40px; bottom: 26px; }
 body.is-desktop .meter { width: 380px; }
 body.is-desktop .meter-bar { height: 16px; }
+
+body.is-desktop .cs-grid { grid-template-columns: repeat(5, 104px); }
+body.is-desktop .tile canvas { width: 104px; height: 122px; }
+body.is-desktop .screen-chars .cs-layout { margin-top: auto; }

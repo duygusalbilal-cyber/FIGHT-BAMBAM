@@ -6,7 +6,9 @@ Masaüstü (klavye/gamepad) ve mobil (dokunmatik) için ayrı arayüzleri vardı
 **Oyna:** https://duygusalbilal-cyber.github.io/fight-bambam/
 
 ## Özellikler
-- 2 ana karakter (BAM, BAMBAM). Yüzleri fotoğraftan alınır; fotoğraf yalnızca kırpılır ve 3D kafaya önden yansıtılır, yüz hatları değiştirilmez.
+- 8 özgün, kurgusal dövüşçü: BAM, BAMBAM, DEMİR, RÜZGAR, ATLAS, KENJI, ELENA, TORO. Her birinin prosedürel olarak şekillendirilmiş 3D yüzü (göz çukurları, burun, elmacık, dudak, çene, göz küreleri, kaşlar), telli saçı/sakalı, kendine özgü vücut ölçüleri, istatistikleri ve özel hareketleri vardır.
+- İsteyen oyuncu herhangi bir karaktere kendi fotoğrafını yükleyebilir; fotoğraf kırpılıp 3D kafaya yansıtılır, yüz hatları değiştirilmez.
+- Türkçe tezahüratlar ("Vur! Vur!", "Şampiyon!", "Hadi!", "Bitir!", "Yürü!") ve kalabalık tepkileri, Web Audio ile gerçek zamanlı koro sentezi.
 - Yumruk, tekme, güçlü yumruk/tekme, alçak saldırılar, aparkat, süpürme, hava saldırıları, blok, alçak blok, yan adım, atılma/geri çekilme, kombinasyonlar, sersemletme, karaktere özel özel saldırılar ve sinematik bitirici hareketler.
 - Uzuv tabanlı isabet algılama, savrulma, duvara çarpma, yere düşme/kalkma, darbe donması, kamera sarsıntısı.
 - 6 arena: Profesyonel Arena, Gece Şehir Çatısı, Modern Spor Salonu, Yeraltı Dövüş Kulübü, Açık Hava, Sinematik Özel Arena.

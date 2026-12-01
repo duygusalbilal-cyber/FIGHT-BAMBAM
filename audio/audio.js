@@ -215,6 +215,136 @@ export class AudioEngine {
     o.start(t); o.stop(t + dur + 0.05); n.start(t, Math.random(), dur + 0.05);
   }
 
+
+  // ---- Türkçe tezahürat (kalabalık koro sentezi) ----
+  // Her hece: ünsüz (gürültü patlaması) + ünlü (formant filtreli çok sesli koro) + kapanış ünsüzü.
+  static VOWELS = {
+    a: [760, 1180, 2500], e: [520, 1800, 2500], i: [300, 2200, 2950], ı: [360, 1500, 2500],
+    o: [560, 880, 2450], ö: [440, 1550, 2350], u: [330, 900, 2300], ü: [300, 1650, 2250],
+  };
+  static CHANTS = {
+    vur:      { bpm: 150, parts: [['vur', 2], ['vur', 2], ['vur', 4]], repeat: 2 },
+    hadi:     { bpm: 160, parts: [['ha', 1], ['di', 2], ['ha', 1], ['di', 4]], repeat: 2 },
+    sampiyon: { bpm: 150, parts: [['şam', 1.5], ['pi', 1], ['yon', 3.5]], repeat: 2 },
+    yuru:     { bpm: 140, parts: [['yü', 1], ['rü', 3], ['yü', 1], ['rü', 3]], repeat: 1 },
+    bitir:    { bpm: 150, parts: [['bi', 1], ['tir', 3], ['bi', 1], ['tir', 3]], repeat: 1 },
+    ole:      { bpm: 120, parts: [['o', 2], ['le', 2], ['o', 1], ['le', 1], ['o', 1], ['le', 3]], repeat: 1 },
+  };
+
+  crowdVoices() { return Math.round(14 + (Settings.get('sfxVol') > 0 ? 10 : 0) * (navigator.hardwareConcurrency > 4 ? 1 : 0.4)); }
+
+  syllable(t, syl, dur, gain = 1) {
+    const c = this.ctx, V = AudioEngine.VOWELS;
+    const vowelIdx = [...syl].findIndex(ch => V[ch]);
+    if (vowelIdx < 0) return;
+    const onset = syl.slice(0, vowelIdx), vowel = syl[vowelIdx], coda = syl.slice(vowelIdx + 1);
+    const out = c.createGain(); out.gain.value = 0.9 * gain;
+    out.connect(this.sfxBus);
+    const send = c.createGain(); send.gain.value = 0.9; out.connect(send); send.connect(this.reverbSend);
+    // Başlangıç ünsüzü
+    const cons = (ch, at, len) => {
+      if ('şs'.includes(ch)) this.noiseTo(out, at, len, ch === 'ş' ? 2800 : 6000, 2, 0.5);
+      else if ('ptkç'.includes(ch)) this.noiseTo(out, at, 0.025, 2200, 0.8, 0.6);
+      else if ('bdg'.includes(ch)) this.noiseTo(out, at, 0.02, 600, 0.8, 0.5);
+      else if (ch === 'h') this.noiseTo(out, at, len, 1400, 0.6, 0.35);
+      else if (ch === 'v' || ch === 'f') this.noiseTo(out, at, len, 4000, 0.8, 0.2);
+    };
+    const onLen = onset ? 0.06 : 0;
+    for (const ch of onset) cons(ch, t, onLen);
+    // Ünlü korosu
+    const n = this.crowdVoices();
+    const F = V[vowel];
+    const vStart = t + onLen * 0.7, vEnd = t + dur * (coda ? 0.78 : 0.95);
+    const filters = F.map((f, i) => { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 6 + i * 2; b.connect(out); return b; });
+    const fg = [1, 0.55, 0.25];
+    for (let k = 0; k < n; k++) {
+      const o = c.createOscillator(); o.type = 'sawtooth';
+      const f0 = (k % 4 === 0 ? 210 : 120) * (0.85 + Math.random() * 0.35); // karışık kadın/erkek sesleri
+      const jit = Math.random() * 0.05;
+      o.frequency.setValueAtTime(f0 * 1.05, vStart + jit);
+      o.frequency.linearRampToValueAtTime(f0, vEnd);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, vStart + jit);
+      g.gain.exponentialRampToValueAtTime(0.16 / Math.sqrt(n), vStart + jit + 0.04);
+      g.gain.setValueAtTime(0.16 / Math.sqrt(n), vEnd - 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, vEnd + 0.06);
+      o.connect(g);
+      filters.forEach((b, i) => { const gg = c.createGain(); gg.gain.value = fg[i]; g.connect(gg); gg.connect(b); });
+      o.start(vStart + jit); o.stop(vEnd + 0.1);
+    }
+    // Kapanış ünsüzü
+    for (const ch of coda) {
+      if (ch === 'r') { for (let i = 0; i < 3; i++) this.noiseTo(out, vEnd + i * 0.025, 0.015, 1200, 1, 0.25); }
+      else if (ch === 'm' || ch === 'n') this.humTo(out, vEnd - 0.02, 0.12, ch === 'm' ? 250 : 300);
+      else cons(ch, vEnd, 0.05);
+    }
+  }
+  noiseTo(dest, t, dur, f, q, gain) {
+    const c = this.ctx;
+    const src = c.createBufferSource(); src.buffer = this.noiseBuf;
+    const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.02);
+    src.connect(fl); fl.connect(g); g.connect(dest);
+    src.start(t, Math.random(), dur + 0.05);
+  }
+  humTo(dest, t, dur, f) {
+    const c = this.ctx;
+    const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 125;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = f;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+  }
+  claps(t, pattern = [0, 1, 2, 2.5, 3], beat = 0.38, count = 18) {
+    const c = this.ctx;
+    for (const p of pattern) for (let k = 0; k < count; k++) {
+      const at = t + p * beat + (Math.random() - 0.5) * 0.035;
+      this.noise(at, 0.05, { f: 1400 + Math.random() * 1400, q: 1.2, gain: 0.07, send: 0.5 });
+    }
+  }
+
+  chant(name, opts = {}) {
+    if (!this.ready || this.chanting) return;
+    const C = AudioEngine.CHANTS[name];
+    if (!C) return;
+    const beat = 60 / C.bpm;
+    let t = this.ctx.currentTime + 0.05;
+    this.chanting = true;
+    const vol = opts.vol || 1;
+    for (let r = 0; r < (opts.repeat || C.repeat); r++) {
+      for (const [syl, len] of C.parts) {
+        this.syllable(t, syl, len * beat * 0.92, vol);
+        // her vuruşta alkış
+        this.noise(t, 0.05, { f: 1800, q: 1, gain: 0.12 * vol, send: 0.5 });
+        t += len * beat;
+      }
+      t += beat;
+    }
+    setTimeout(() => { this.chanting = false; }, (t - this.ctx.currentTime) * 1000);
+  }
+
+  // Kalabalık tepkileri: büyük darbede "Ooo!", nakavtta coşku
+  crowdReact(kind) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime + 0.02;
+    if (kind === 'ooh') {
+      const out = this.ctx.createGain(); out.gain.value = 0.8; out.connect(this.sfxBus);
+      const s = this.ctx.createGain(); s.gain.value = 1; out.connect(s); s.connect(this.reverbSend);
+      const n = 16, F = AudioEngine.VOWELS.o;
+      const filters = F.map((f, i) => { const b = this.ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 5; b.connect(out); return b; });
+      for (let k = 0; k < n; k++) {
+        const o = this.ctx.createOscillator(); o.type = 'sawtooth';
+        const f0 = (k % 3 === 0 ? 230 : 130) * (0.85 + Math.random() * 0.3);
+        o.frequency.setValueAtTime(f0 * 1.25, t); o.frequency.exponentialRampToValueAtTime(f0 * 0.8, t + 0.9);
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.12 + Math.random() * 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
+        o.connect(g); filters.forEach(b => g.connect(b)); o.start(t); o.stop(t + 1.1);
+      }
+    } else if (kind === 'cheer') {
+      this.noise(t, 2.4, { f: 1100, q: 0.4, gain: 0.45, attack: 0.15, send: 0.8 });
+      this.syllable(t + 0.05, 'e', 1.0, 0.8);
+      this.claps(t + 0.4, [0, 0.5, 1, 1.5, 2, 2.5], 0.3, 22);
+    }
+  }
+
   // ---- Türkçe anons ----
   say(key, opts = {}) {
     if (!Settings.get('voiceEnabled')) return;

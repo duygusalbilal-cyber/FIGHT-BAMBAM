@@ -112,3 +112,16 @@ body.is-mobile.landscape .arena-card { min-height: 64px; padding: 8px 10px; }
 body.is-mobile.landscape .a-desc { display: none; }
 body.is-mobile.landscape .select-foot { margin-top: 8px; }
 body.is-mobile.landscape .scr-head { margin-bottom: 6px; }
+
+body.is-mobile .cs-layout { gap: 8px; }
+body.is-mobile .cs-info { padding: 10px 12px; max-width: none; }
+body.is-mobile .ci-name { font-size: 24px; }
+body.is-mobile .ci-bio { display: none; }
+body.is-mobile .cs-grid { grid-template-columns: repeat(5, 1fr); width: 100%; gap: 5px; }
+body.is-mobile .tile canvas { width: 100%; height: auto; aspect-ratio: 150 / 176; }
+body.is-mobile .tile span { font-size: 10px; }
+body.is-mobile.landscape .cs-layout { flex-wrap: nowrap; }
+body.is-mobile.landscape .cs-info { flex: 0 0 38%; }
+body.is-mobile.landscape .cs-grid { grid-template-columns: repeat(5, 1fr); }
+body.is-mobile.landscape .stat, body.is-mobile.landscape .cc-moves { display: none; }
+body.is-mobile .roster-grid { display: flex; }

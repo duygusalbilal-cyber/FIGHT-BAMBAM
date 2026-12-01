@@ -488,6 +488,13 @@ export class Fighter {
     if (airborne) this.groundOff += (Math.min(want, 0.25) - this.groundOff) * 0.15;
     else this.groundOff += (want - this.groundOff) * (this.state === 'knockdown' || this.state === 'ko' || this.state === 'motion' ? 0.35 : 0.6);
     this.root.position.y = this.y + this.groundOff;
+    // Temas gölgesi: zeminde kalır, yükseldikçe küçülür/solar
+    const blob = this.model.blob;
+    blob.position.set(0, -this.root.position.y + 0.012, 0);
+    const lyingNow = this.state === 'knockdown' || this.state === 'ko';
+    const k = Math.max(0.3, 1 - this.y * 0.6);
+    blob.scale.set(k * (lyingNow ? 1.7 : 1), k, 1);
+    blob.material.opacity = k;
     this.root.updateMatrixWorld(true);
     // Ter efekti
     const sweatTarget = Math.min(1, (1 - this.health / this.maxHealth) * 0.9 + 0.15);

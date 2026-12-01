@@ -5,7 +5,7 @@ import { MODES } from '../modes/modes.js';
 import { Settings, Save, QUALITY_PRESETS, isMobile } from '../core/settings.js';
 import { DIFFICULTY } from '../ai/ai.js';
 import { ACTIONS, ACTION_LABELS, DEFAULT_BINDINGS } from '../controls/input.js';
-import { MOVES, SPECIALS } from '../animations/moves.js';
+import { MOVES, SPECIALS, moveName } from '../animations/moves.js';
 import { loadImage, defaultCrop, drawCropped, GUIDE, FACE_TEX_W, FACE_TEX_H, downscaleToDataURL } from '../characters/face.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -134,6 +134,7 @@ export class UI {
         break;
       }
       case 'pick': this.pickChar(el.dataset.id); break;
+      case 'pickRandom': { const ids = ROSTER.map(c => c.id).filter(i => (this.charStep || 0) === 0 || i !== this.sel.p1); this.pickChar(ids[Math.floor(Math.random() * ids.length)]); break; }
       case 'charNext': this.charNext(); break;
       case 'arena': this.sel.arena = el.dataset.id; Settings.set('arena', el.dataset.id); g.previewArena(el.dataset.id); this.root.querySelectorAll('.arena-card').forEach(c => c.classList.toggle('selected', c.dataset.id === el.dataset.id)); break;
       case 'arenaGo': this.launch(); break;
@@ -178,9 +179,7 @@ export class UI {
   }
 
   facesNote() {
-    const missing = ROSTER.filter(c => !this.game.hasPhoto(c.id));
-    if (!missing.length) return '<span class="ok">✓ İki karakterin yüzü fotoğraftan yüklendi</span>';
-    return `<span class="warn">📷 ${missing.map(c => esc(getCharacter(c.id).name)).join(', ')} için fotoğraf yüklenmedi. <a href="#" data-act="roster">Karakter Seçimi</a> ekranından ekleyebilirsin.</span>`;
+    return `<span class="ok">${ROSTER.length} özgün dövüşçü · 6 arena · 8 mod</span>`;
   }
 
   modesMenu() {
@@ -206,12 +205,12 @@ export class UI {
     const st = d.stats;
     const bar = (l, v) => `<div class="stat"><span>${l}</span><div><i style="width:${v * 10}%"></i></div></div>`;
     return `<div class="card char-card ${opts.selected ? 'selected' : ''} ${opts.sel2 ? 'selected2' : ''}" data-act="${opts.act || 'pick'}" data-id="${c.id}" tabindex="0" style="--c:${d.color}">
-      <div class="cc-face"><canvas data-face="${c.id}" width="256" height="300"></canvas>${this.game.hasPhoto(c.id) ? '' : '<div class="no-photo">FOTOĞRAF<br>BEKLENİYOR</div>'}</div>
+      <div class="cc-face"><canvas data-face="${c.id}" width="256" height="300"></canvas>${this.game.hasPhoto(c.id) ? '<div class="no-photo ok">📷 FOTOĞRAFLI</div>' : ''}</div>
       <div class="cc-info">
         <div class="cc-name">${esc(d.name)}</div><div class="cc-title">${esc(d.title)}</div>
         <div class="cc-style">${esc(d.style)}</div>
         ${bar('Güç', st.power)}${bar('Hız', st.speed)}${bar('Savunma', st.defense)}
-        <div class="cc-moves"><b>Özel:</b> ${SPECIALS[d.special].name}<br><b>Bitirici:</b> ${SPECIALS[d.super].name}</div>
+        <div class="cc-moves"><b>Özel:</b> ${moveName(d, SPECIALS[d.special])}<br><b>Bitirici:</b> ${moveName(d, SPECIALS[d.super])}</div>
         <div class="cc-actions">
           <button class="btn small" data-act="photo" data-id="${c.id}">📷 Fotoğraf</button>
           <button class="btn small" data-act="customize" data-id="${c.id}">✎ Düzenle</button>
@@ -225,7 +224,12 @@ export class UI {
       const src = this.game.faceCanvas(getCharacter(cv.dataset.face));
       const x = cv.getContext('2d');
       x.clearRect(0, 0, cv.width, cv.height);
-      if (src) x.drawImage(src, 28, 30, 456, 535, 0, 0, cv.width, cv.height);
+      if (src) {
+        // hedef oranını koruyarak yüz bölgesini kırp
+        const ar = cv.width / cv.height;
+        const sh = 560, sw = sh * ar;
+        x.drawImage(src, 256 - sw / 2, 120, sw, sh, 0, 0, cv.width, cv.height);
+      }
     });
   }
 
@@ -234,8 +238,8 @@ export class UI {
     this.charReturn = ret;
     this.show('roster', `
       <header class="scr-head"><button class="btn back" data-act="${ret === 'roster' ? 'main' : 'back'}">‹ Geri</button><h2>KARAKTERLER</h2></header>
-      <p class="scr-note">Her karakterin yüzü yüklediğin fotoğraftan oluşturulur. Fotoğraf yalnızca kırpılır ve 3D kafaya yansıtılır; yüz hatları değiştirilmez. Fotoğraflar sadece bu cihazda saklanır.</p>
-      <div class="char-row">${ROSTER.map(c => this.charCard(c, { act: 'noop' })).join('')}</div>`);
+      <p class="scr-note">Tüm dövüşçüler özgün, kurgusal karakterlerdir. İstersen herhangi birine kendi fotoğrafını yükleyebilirsin: fotoğraf kırpılıp 3D kafaya yansıtılır, yüz hatları değiştirilmez ve sadece bu cihazda saklanır.</p>
+      <div class="char-row roster-grid">${ROSTER.map(c => this.charCard(c, { act: 'noop' })).join('')}</div>`);
     this.drawFaces();
   }
 
@@ -243,27 +247,49 @@ export class UI {
     const mode = MODES.find(m => m.id === this.sel.mode) || MODES[1];
     const twoP = this.sel.twoPlayer;
     const step = this.charStep || 0;
-    const p2Human = twoP;
-    const who = step === 0 ? '1. OYUNCU' : (p2Human ? '2. OYUNCU' : 'RAKİP');
+    const who = step === 0 ? '1. OYUNCU' : (twoP ? '2. OYUNCU' : 'RAKİP');
     const needsP2 = mode.twoPlayer || mode.pickOpponent || (mode.allow2p && twoP);
     this.charReturn = 'chars';
+    const cur = step === 0 ? this.sel.p1 : this.sel.p2;
     this.show('chars', `
       <header class="scr-head"><button class="btn back" data-act="back">‹ Geri</button><h2>${mode.name.toUpperCase()}</h2><div class="step-tag">${who} SEÇİYOR</div></header>
-      <div class="char-row">${ROSTER.map(c => this.charCard(c, { selected: step === 0 ? this.sel.p1 === c.id : this.sel.p2 === c.id, sel2: step === 1 && this.sel.p1 === c.id, badge: step === 1 && this.sel.p1 === c.id ? '1P' : '' })).join('')}</div>
+      <div class="cs-layout">
+        <div class="cs-info" id="csInfo"></div>
+        <div class="cs-grid">
+          ${ROSTER.map(c => { const d = getCharacter(c.id); return `<button class="card tile ${cur === c.id ? 'selected' : ''} ${step === 1 && this.sel.p1 === c.id ? 'p1mark' : ''}" data-act="pick" data-id="${c.id}" style="--c:${d.color}">
+            <canvas data-face="${c.id}" width="150" height="176"></canvas><span>${esc(d.name)}</span>${step === 1 && this.sel.p1 === c.id ? '<em>1P</em>' : ''}</button>`; }).join('')}
+          <button class="card tile random" data-act="pickRandom"><div class="rnd">?</div><span>RASTGELE</span></button>
+        </div>
+      </div>
       <div class="select-foot">
-        ${!mode.twoPlayer && (mode.pickOpponent || mode.id === 'arcade') && !twoP ? `<label class="field">Zorluk
+        ${!mode.twoPlayer && !twoP && (mode.pickOpponent || mode.id === 'arcade' || step === 0) ? `<label class="field inline">Zorluk
           <select id="diff">${Object.entries(DIFFICULTY).map(([k, v]) => `<option value="${k}" ${this.sel.level === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>` : ''}
         ${mode.allow2p ? `<button class="btn small" data-act="twoP">${twoP ? '👥 2 Oyuncu' : '🤖 Yapay Zekâ'}</button>` : ''}
         <button class="btn primary" data-act="charNext">${step === 0 && needsP2 ? 'Rakibi Seç ›' : 'Devam ›'}</button>
       </div>`);
     this.drawFaces();
+    this.charInfo(cur);
     const d = this.root.querySelector('#diff');
     if (d) d.addEventListener('change', () => { this.sel.level = d.value; Settings.set('difficulty', d.value); });
-    this.game.showMenuScene(this.sel.p1, step === 1 ? this.sel.p2 : (this.sel.p2 || null));
+    this.game.showMenuScene(this.sel.p1, step === 1 ? this.sel.p2 : null);
+  }
+  charInfo(id) {
+    const el = this.root.querySelector('#csInfo');
+    if (!el) return;
+    const d = getCharacter(id);
+    const st = d.stats;
+    const bar = (l, v) => `<div class="stat"><span>${l}</span><div><i style="width:${v * 10}%"></i></div></div>`;
+    el.style.setProperty('--c', d.color);
+    el.innerHTML = `<div class="ci-name">${esc(d.name)}</div><div class="ci-title">${esc(d.title)} · ${esc(d.origin || '')}</div>
+      <div class="ci-style">${esc(d.style)}</div><p class="ci-bio">${esc(d.bio)}</p>
+      ${bar('Güç', st.power)}${bar('Hız', st.speed)}${bar('Savunma', st.defense)}
+      <div class="cc-moves"><b>Özel:</b> ${moveName(d, SPECIALS[d.special])} · <b>Bitirici:</b> ${moveName(d, SPECIALS[d.super])}</div>
+      <div class="cc-actions"><button class="btn small" data-act="photo" data-id="${id}">📷 Kendi fotoğrafını kullan</button><button class="btn small" data-act="customize" data-id="${id}">✎ Düzenle</button></div>`;
   }
   pickChar(id) {
     if ((this.charStep || 0) === 0) this.sel.p1 = id; else this.sel.p2 = id;
-    this.root.querySelectorAll('.char-card').forEach(c => c.classList.toggle('selected', c.dataset.id === id));
+    this.root.querySelectorAll('.tile, .char-card').forEach(c => c.classList.toggle('selected', c.dataset.id === id));
+    this.charInfo(id);
     this.game.showMenuScene(this.sel.p1, this.charStep ? this.sel.p2 : null);
     this.game.audio.say(getCharacter(id).name, { rate: 1.05 });
   }
@@ -272,12 +298,12 @@ export class UI {
     const needsP2 = mode.twoPlayer || mode.pickOpponent || (mode.allow2p && this.sel.twoPlayer);
     if ((this.charStep || 0) === 0 && needsP2) {
       this.charStep = 1;
-      if (!this.sel.p2 || this.sel.p2 === this.sel.p1) this.sel.p2 = ROSTER.find(c => c.id !== this.sel.p1).id;
+      if (!this.sel.p2 || this.sel.p2 === this.sel.p1) this.sel.p2 = getCharacter(this.sel.p1).rival || ROSTER.find(c => c.id !== this.sel.p1).id;
       this.charSelect();
       return;
     }
     this.charStep = 0;
-    if (!needsP2) this.sel.p2 = ROSTER.find(c => c.id !== this.sel.p1).id;
+    if (!needsP2) this.sel.p2 = getCharacter(this.sel.p1).rival || ROSTER.find(c => c.id !== this.sel.p1).id;
     if (mode.pickArena) this.arenaSelect();
     else this.launch();
   }
@@ -529,7 +555,7 @@ export class UI {
       <header class="scr-head"><button class="btn back" data-act="back">‹ Geri</button><h2>HAREKET LİSTESİ</h2></header>
       <div class="moves-wrap">
         <table class="move-table">${rows.map(([n, i]) => `<tr><td>${n}</td><td>${i}</td></tr>`).join('')}</table>
-        <div class="char-specials">${ids.map(d => `<div class="cs" style="--c:${d.color}"><b>${esc(d.name)}</b><div>Özel: <em>${SPECIALS[d.special].name}</em></div><div>Bitirici: <em>${SPECIALS[d.super].name}</em></div></div>`).join('')}</div>
+        <div class="char-specials">${ids.map(d => `<div class="cs" style="--c:${d.color}"><b>${esc(d.name)}</b><div>Özel: <em>${moveName(d, SPECIALS[d.special])}</em></div><div>Bitirici: <em>${moveName(d, SPECIALS[d.super])}</em></div></div>`).join('')}</div>
         <p class="small-note">İsabet eden bir saldırının ardından bir sonraki saldırıya basarak kombinasyon yapılır. Darbe almak sersemleme çubuğunu doldurur; dolunca karakter sersemler.</p>
       </div>`);
   }

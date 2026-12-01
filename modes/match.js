@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Fighter } from '../characters/fighter.js';
 import { AIController } from '../ai/ai.js';
 import { Settings } from '../core/settings.js';
+import { moveName } from '../animations/moves.js';
 
 const STEP = 1 / 60;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Vector3();
@@ -109,6 +110,15 @@ export class Match {
     this.game.audio.play('crowdCheer');
     this.game.arenaInfo.crowd && this.game.arenaInfo.crowd.cheer(1);
     this.lastHitClock = this.clock;
+    this.nextChant = this.clock + 4 + Math.random() * 4;
+    if (this.hasCrowd()) this.game.audio.claps(this.game.audio.ctx ? this.game.audio.ctx.currentTime + 0.6 : 0);
+  }
+
+  hasCrowd() { return !!this.game.arenaInfo.crowd && !this.cfg.training; }
+  crowdChant(name, vol = 1) {
+    if (!this.hasCrowd()) return;
+    this.game.audio.chant(name, { vol });
+    this.game.arenaInfo.crowd.cheer(0.8);
   }
 
   schedule(t, fn) { this.events.push({ t: this.clock + t, fn }); }
@@ -182,7 +192,14 @@ export class Match {
       }
       if (this.cfg.training) this.trainingTick();
       // Uzun süre vuruş olmazsa
-      if (this.clock - this.lastHitClock > 7 && !this.cfg.training) { this.line('attack'); this.lastHitClock = this.clock; }
+      if (this.clock - this.lastHitClock > 7 && !this.cfg.training) { this.line('attack'); this.crowdChant('hadi', 0.8); this.lastHitClock = this.clock; }
+      // Periyodik tezahürat
+      if (this.nextChant && this.clock > this.nextChant) {
+        this.nextChant = this.clock + 12 + Math.random() * 10;
+        const low = this.fighters.some(f => f.health < f.maxHealth * 0.3);
+        const pick = low ? 'bitir' : ['vur', 'hadi', 'ole', 'yuru'][Math.floor(Math.random() * 4)];
+        this.crowdChant(pick, 0.75);
+      }
       // Düşük can anonsu
       this.fighters.forEach((f, i) => {
         if (!this.lowSaid[i] && f.health > 0 && f.health < f.maxHealth * 0.18) { this.lowSaid[i] = true; this.line('finalBlow'); this.game.hud.flashLow(i); }
@@ -283,7 +300,8 @@ export class Match {
     if (heavy) { game.camDir.kick(0.5); game.engine.hitFlash(0.25, 0.006); game.arenaInfo.crowd && game.arenaInfo.crowd.cheer(0.5); }
     if (att.combo >= 2) game.hud.combo(att.index, att.combo);
     if (counter) { game.hud.popup(att.index, 'KARŞI SALDIRI!', 'counter'); this.line('counter'); }
-    if (att.combo === 4) this.line('perfectCombo', true);
+    if (att.combo === 4) { this.line('perfectCombo', true); this.crowdChant('vur', 0.9); }
+    if (heavy && this.hasCrowd() && Math.random() < 0.5) game.audio.crowdReact('ooh');
     else if (att.combo === 3 && !this.ai[def.index]) this.line('defend');
     else if (heavy && Math.random() < 0.35) this.line('goodHit');
     if (def.dead && hpBefore > 0) this.onKO(def, att, false);
@@ -335,9 +353,9 @@ export class Match {
       game.camDir.kick(0.6);
       f.J.chest.getWorldPosition(_p);
       game.fx.burst('superBurst', _p, 1, f.def.color);
-      game.hud.popup(f.index, m.name.toUpperCase(), 'super');
+      game.hud.popup(f.index, moveName(f.def, m).toUpperCase(), 'super');
     } else if (e === 'special') {
-      game.hud.popup(f.index, m.name.toUpperCase(), 'special');
+      game.hud.popup(f.index, moveName(f.def, m).toUpperCase(), 'special');
     } else if (e === 'dizzy') {
       game.hud.popup(f.index, 'SERSEMLEDİ!', 'dizzy');
       this.line('dizzy', true);
@@ -369,7 +387,8 @@ export class Match {
     if (a.state === 'locked' || b.state === 'locked') return;
     if (Math.abs(a.z - b.z) > 0.4) return;
     const dx = b.x - a.x;
-    const minD = 0.62;
+    // İtme mesafesi karakterlerin cüssesine göre (iri karakterler daha geniş)
+    const minD = 0.3 * ((a.def.build || 1) + (b.def.build || 1)) + 0.04;
     const yOverlap = Math.abs(a.y - b.y) < 1.0;
     if (Math.abs(dx) < minD && yOverlap) {
       const push = (minD - Math.abs(dx)) / 2;
@@ -393,6 +412,7 @@ export class Match {
     const game = this.game;
     game.audio.play('ko');
     game.audio.play('crowdCheer');
+    if (this.hasCrowd()) game.audio.crowdReact('cheer');
     game.arenaInfo.crowd && game.arenaInfo.crowd.cheer(1.5);
     game.engine.hitFlash(0.7, 0.015);
     game.camDir.shake(0.3);
@@ -439,6 +459,7 @@ export class Match {
     const matchOver = winner.wins >= this.need;
     if (matchOver) {
       this.schedule(1.6, () => {
+        this.crowdChant('sampiyon', 1);
         game.audio.say('winner', { interrupt: true });
         game.hud.announce('KAZANAN BELLİ OLDU!', winner.def.name, 'win');
       });

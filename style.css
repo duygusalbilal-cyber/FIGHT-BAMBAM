@@ -272,3 +272,21 @@ kbd { display: inline-block; background: #222; border: 1px solid #555; border-bo
 /* ---- Dokunmatik ---- */
 #touch { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 15; }
 #touch.visible { display: block; }
+
+/* ---- Karakter seçim ızgarası ---- */
+.cs-layout { display: flex; gap: 18px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-top: auto; }
+.cs-info { flex: 1 1 300px; max-width: 440px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.ci-name { font-family: var(--display); font-style: italic; font-size: 34px; color: var(--c); line-height: 1; }
+.ci-title { font-weight: 800; font-size: 13px; opacity: .9; }
+.ci-style { font-size: 12px; opacity: .6; }
+.ci-bio { margin: 4px 0; font-size: 13px; line-height: 1.45; opacity: .85; }
+.cs-grid { display: grid; grid-template-columns: repeat(3, 92px); gap: 8px; }
+.tile { position: relative; padding: 0; overflow: hidden; display: flex; flex-direction: column; border-radius: 10px; border-bottom: 3px solid var(--c, #666); }
+.tile canvas { width: 92px; height: 108px; display: block; }
+.tile span { font-family: var(--display); font-style: italic; font-size: 13px; text-align: center; padding: 3px 0 4px; background: rgba(0,0,0,.6); }
+.tile em { position: absolute; top: 4px; left: 4px; background: var(--red); font-style: normal; font-weight: 900; font-size: 10px; padding: 2px 5px; border-radius: 4px; }
+.tile.selected { transform: translateY(-4px); }
+.tile.random .rnd { height: 108px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 54px; color: var(--gold); background: radial-gradient(circle, #2a2030, #0a0a10); }
+.field.inline { flex-direction: row; align-items: center; }
+.roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+.no-photo.ok { color: #8ef0a0; }

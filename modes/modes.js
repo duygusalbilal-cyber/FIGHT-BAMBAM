@@ -6,7 +6,7 @@ import { Save, Settings } from '../core/settings.js';
 export const MODES = [
   { id: 'versus', name: 'İki Kişilik Dövüş', desc: 'Aynı cihazda arkadaşına karşı. Klavye, iki gamepad veya bölünmüş dokunmatik ekran.', icon: '👥', twoPlayer: true, pickArena: true },
   { id: 'arcade', name: 'Yapay Zekâya Karşı', desc: 'Zorluk seviyesini seç ve bilgisayara karşı dövüş.', icon: '🤖', pickArena: true, pickOpponent: true },
-  { id: 'story', name: 'Hikâye Modu', desc: 'İki rakibin hikâyesi. 5 bölüm, 5 farklı arena.', icon: '📖' },
+  { id: 'story', name: 'Hikâye Modu', desc: 'Seçtiğin dövüşçünün hikâyesi. 6 bölüm, 6 farklı arena.', icon: '📖' },
   { id: 'tournament', name: 'Turnuva Modu', desc: '8 kişilik eleme turnuvası. Şampiyonluk kemeri için 3 galibiyet.', icon: '🏆' },
   { id: 'training', name: 'Antrenman Modu', desc: 'Sınırsız can ve güç. Kukla ayarları ve kombinasyon hasarı.', icon: '🥊', pickArena: true, pickOpponent: true },
   { id: 'rematch', name: 'Rövanş Modu', desc: '5 maçlık seri. 3 maç kazanan seriyi alır.', icon: '🔁', pickArena: true, pickOpponent: true, allow2p: true },
@@ -30,7 +30,11 @@ export class ModeManager {
     fn.call(this, sel);
   }
 
-  rival(id) { return ROSTER.find(c => c.id !== id).id; }
+  rival(id) {
+    const d = ROSTER.find(c => c.id === id);
+    return (d && d.rival) || ROSTER.find(c => c.id !== id).id;
+  }
+  others(id) { return ROSTER.filter(c => c.id !== id).sort(() => Math.random() - 0.5).map(c => getCharacter(c.id)); }
 
   fight(opts) {
     const s = this.sel;
@@ -79,11 +83,14 @@ export class ModeManager {
   // ---- 3. Hikâye ----
   start_story(sel) {
     const me = getCharacter(sel.p1), rv = getCharacter(this.rival(sel.p1));
+    const pool = this.others(sel.p1).filter(c => c.id !== rv.id);
+    const mid = pool[0], heavy = pool.find(c => c.stats.power >= 9 && c.id !== mid.id) || pool[1];
     const chapters = [
       { arena: 'gym', level: 'easy', opp: rv, title: 'Bölüm 1 — Eski Dostlar', text: `${me.name} ve ${rv.name} aynı salonda büyüdü. Bir sabah kapıda bir davetiye bulurlar: "Şehrin en iyisi, Gece Turnuvası'nda belli olacak." İkisi de gitmek ister ama yalnızca biri hocanın tavsiyesini alabilir. Hoca kararını verir: "Ringde konuşun."` },
       { arena: 'roof', level: 'normal', opp: shadowVariant(rv, 1), title: 'Bölüm 2 — Çatıdaki Gölge', text: `Turnuvaya giden yolda ${me.name}, ${rv.name}'a tıpatıp benzeyen maskeli bir dövüşçüyle karşılaşır. "Gölge" adını taşıyan bu adam, birinin rakiplerin stillerini kopyalayıp turnuvayı ele geçirmek istediğini fısıldar.` },
-      { arena: 'club', level: 'normal', opp: rv, title: 'Bölüm 3 — Yeraltı', text: `İzler ${me.name}'ı bir yeraltı kulübüne götürür. Kalabalığın ortasında ${rv.name} bekliyordur: "Gölgeleri ben göndermedim. Ama sana güvenmeden önce ne kadar güçlü olduğunu görmem lazım."` },
-      { arena: 'outdoor', level: 'hard', opp: shadowVariant(me, 2), title: 'Bölüm 4 — Kendi Gölgen', text: `Dağlardaki eski kampta ${me.name} kendi hareketlerini ezbere bilen bir gölgeyle yüz yüze gelir. Her yumruğunu önceden görüyor. Kendini yenmeden finale çıkamaz.` },
+      { arena: 'club', level: 'normal', opp: mid, title: 'Bölüm 3 — Yeraltı', text: `İzler ${me.name}'ı bir yeraltı kulübüne götürür. Kalabalığın ortasında ${mid.name} (${mid.title}) bekliyordur: "Gölgeleri kimin gönderdiğini biliyorum. Ama önce beni geçmen lazım."` },
+      { arena: 'pro', level: 'hard', opp: heavy, title: 'Bölüm 4 — Büyük Gece', text: `${mid.name} sözünü tutar ve ${me.name}'ı turnuvanın ana ringine sokar. Karşısında ${heavy.name} (${heavy.title}) var: ${heavy.bio}` },
+      { arena: 'outdoor', level: 'hard', opp: shadowVariant(me, 2), title: 'Bölüm 5 — Kendi Gölgen', text: `Dağlardaki eski kampta ${me.name} kendi hareketlerini ezbere bilen bir gölgeyle yüz yüze gelir. Her yumruğunu önceden görüyor. Kendini yenmeden finale çıkamaz.` },
       { arena: 'cinematic', level: 'hard', opp: rv, rounds: 3, title: 'Final — Son Söz', text: `Gölgelerin ustası yenildi ama turnuvanın kuralı değişmedi: tek bir şampiyon olacak. ${me.name} ve ${rv.name}, en başta başladıkları dövüşü bitirmek için son kez karşı karşıya.` },
     ];
     const ses = this.session;
@@ -110,21 +117,9 @@ export class ModeManager {
   }
   // ---- 4. Turnuva ----
   start_tournament(sel) {
-    const me = getCharacter(sel.p1), rv = getCharacter(this.rival(sel.p1));
-    const names = [
-      ['DEMİR', '#7a7a7a'], ['KASIRGA', '#2ab0a0'], ['YILDIRIM', '#e0c020'], ['KARTAL', '#8a5a2a'], ['GÖLGE', '#5a2a8a'], ['ATEŞ', '#e05a1a'],
-    ];
-    const pool = names.map(([n, c], i) => {
-      const base = i % 2 ? rv : me;
-      const v = shadowVariant(base, 1 + (i % 3));
-      v.name = n + ' ' + base.name; v.shorts = c; v.trim = '#ffffff';
-      v.id = base.id;
-      return v;
-    });
-    const entrants = [me, rv, ...pool.slice(0, 6)];
-    // Kura: oyuncu her zaman ilk sırada
-    const others = entrants.slice(1).sort(() => Math.random() - 0.5);
-    const bracket = [me, ...others];
+    const me = getCharacter(sel.p1);
+    // 8 kişilik kadronun tamamı katılır; oyuncu her zaman ilk sırada
+    const bracket = [me, ...this.others(sel.p1)];
     const ses = this.session;
     ses.rounds = [bracket];
     const levels = ['normal', 'hard', 'expert'];
@@ -159,8 +154,9 @@ export class ModeManager {
   }
   // ---- 7. Zamana karşı ----
   start_timeattack(sel) {
-    const me = getCharacter(sel.p1), rv = getCharacter(this.rival(sel.p1));
-    const opps = [[rv, 'normal'], [shadowVariant(rv, 1), 'hard'], [shadowVariant(me, 2), 'hard']];
+    const me = getCharacter(sel.p1);
+    const o = this.others(sel.p1);
+    const opps = [[o[0], 'normal'], [o[1], 'hard'], [o[2], 'hard']];
     const ses = this.session; ses.time = 0;
     const play = () => {
       const [opp, lvl] = opps[ses.stage];
@@ -192,7 +188,9 @@ export class ModeManager {
     const levels = ['easy', 'normal', 'normal', 'hard', 'hard', 'expert'];
     const play = () => {
       const n = ses.wins;
-      const opp = n % 2 === 0 ? (n === 0 ? rv : shadowVariant(rv, Math.min(3, 1 + n / 2))) : shadowVariant(me, Math.min(3, 1 + n / 2));
+      const others = ROSTER.filter(c => c.id !== me.id);
+      const base = getCharacter(others[n % others.length].id);
+      const opp = n < others.length ? base : shadowVariant(base, Math.min(3, 1 + (n - others.length) / 2));
       this.fight({
         p2: opp, aiLevel: levels[Math.min(n, levels.length - 1)], rounds: 1, roundTime: 99, arena: pickArena(), p2Ai: true,
         p1Health: ses.hp,

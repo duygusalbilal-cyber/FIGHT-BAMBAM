@@ -105,6 +105,28 @@ export const SPECIALS = {
     jump: [9, 5.2], vel: [[9, 30, 4.0]], spin: [10, 30, 2], air: false,
     sfx: [[3, 'charge'], [11, 'whooshL'], [21, 'whooshL']], aura: [0, 34], invul: [5, 12],
   },
+  meteor: {
+    name: 'Meteor Yumruğu', total: 56, cost: 50, special: true,
+    keys: [[0, 'stance'], [6, 'crouchPrep', 'in'], [12, 'jumpTuck', 'out'], [22, 'crossChamber'], [30, 'jumpPunch', 'out'], [40, 'crouch', 'in'], [56, 'stance', 'inout']],
+    hits: [
+      { f: [28, 38], limb: 'handR', dmg: 16, hs: 30, bs: 18, kb: 2.4, kd: true, launch: 3.0, level: 'overhead', react: 'high', stun: 20, heavy: true },
+    ],
+    jump: [11, 6.0], vel: [[11, 32, 3.2]],
+    sfx: [[4, 'charge'], [27, 'whooshL']], aura: [0, 40], invul: [8, 20],
+  },
+  flurry: {
+    name: 'Yumruk Yağmuru', total: 54, cost: 50, special: true,
+    keys: [[0, 'stance'], [4, 'dash', 'in'], [9, 'jab', 'out'], [13, 'jabChamber'], [16, 'cross', 'out'], [20, 'crossChamber'], [23, 'jab', 'out'], [27, 'jabChamber'], [30, 'cross', 'out'], [34, 'hookChamber', 'in'], [39, 'hook', 'out'], [46, 'hook'], [54, 'stance', 'inout']],
+    hits: [
+      { f: [9, 11], limb: 'handL', dmg: 3, hs: 22, bs: 8, kb: 0.3, level: 'mid', react: 'high', stun: 4 },
+      { f: [16, 18], limb: 'handR', dmg: 3, hs: 22, bs: 8, kb: 0.3, level: 'mid', react: 'body', stun: 4 },
+      { f: [23, 25], limb: 'handL', dmg: 3, hs: 22, bs: 8, kb: 0.3, level: 'mid', react: 'high', stun: 4 },
+      { f: [30, 32], limb: 'handR', dmg: 4, hs: 22, bs: 8, kb: 0.3, level: 'mid', react: 'body', stun: 4 },
+      { f: [38, 42], limb: 'handL', dmg: 9, hs: 30, bs: 14, kb: 3.4, kd: true, launch: 3.5, level: 'mid', react: 'high', stun: 12, heavy: true },
+    ],
+    vel: [[3, 9, 6.0], [10, 34, 1.2]],
+    sfx: [[2, 'charge'], [8, 'whooshS'], [15, 'whooshS'], [22, 'whooshS'], [29, 'whooshS'], [37, 'whooshL']], aura: [0, 44], invul: [2, 7],
+  },
   // Süper / bitirici hareketler: ilk darbe rakibi kilitler, ardından sinematik seri
   redLightning: {
     name: 'Kırmızı Şimşek', total: 104, cost: 100, super: true,
@@ -155,3 +177,11 @@ export const EASE = {
   out: t => 1 - (1 - t) * (1 - t),
   inout: t => t * t * (3 - 2 * t),
 };
+
+// Karaktere özel hareket adı (ör. aynı hareket setini kullanan karakterlerin farklı isimleri)
+export function moveName(def, m) {
+  if (!m) return '';
+  if (m.super && def.superName) return def.superName;
+  if (m.special && !m.super && def.specialName) return def.specialName;
+  return m.name;
+}
