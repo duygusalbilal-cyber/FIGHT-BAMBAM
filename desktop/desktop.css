@@ -1,0 +1,37 @@
+/* Masaüstü / Web sürümü düzeni: geniş ekran, sol menü, büyük kartlar */
+body.is-desktop .screen-main { display: flex; align-items: stretch; padding: 0; }
+body.is-desktop .menu-side {
+  width: 420px; max-width: 42vw; padding: 48px 40px; display: flex; flex-direction: column; gap: 34px;
+  background: linear-gradient(90deg, rgba(4,4,8,.92) 0%, rgba(4,4,8,.75) 70%, transparent 100%);
+}
+body.is-desktop .menu-side .logo span { font-size: 40px; }
+body.is-desktop .menu-side .logo b { font-size: 68px; padding-right: 10px; }
+body.is-desktop .menu-list .btn { font-size: 20px; padding: 14px 22px; background: transparent; border-color: transparent; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; }
+body.is-desktop .menu-list .btn:hover, body.is-desktop .menu-list .btn:focus { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(242,182,50,.25), transparent); box-shadow: none; padding-left: 30px; }
+body.is-desktop .menu-list .btn.primary { background: linear-gradient(90deg, rgba(226,58,58,.85), rgba(226,58,58,.1)); border-left-color: #fff; }
+body.is-desktop .menu-foot { margin-top: auto; max-width: 340px; }
+
+body.is-desktop .screen-modes, body.is-desktop .screen-chars, body.is-desktop .screen-arenas, body.is-desktop .screen-settings,
+body.is-desktop .screen-roster, body.is-desktop .screen-moves, body.is-desktop .screen-howto, body.is-desktop .screen-face, body.is-desktop .screen-custom {
+  padding: 32px 56px; background: linear-gradient(180deg, rgba(4,4,8,.86), rgba(4,4,8,.55) 40%, rgba(4,4,8,.86));
+}
+body.is-desktop .screen-chars { background: linear-gradient(180deg, rgba(4,4,8,.8), transparent 30%, transparent 55%, rgba(4,4,8,.92)); display: flex; flex-direction: column; }
+body.is-desktop .screen-chars .char-row { margin-top: auto; }
+body.is-desktop .scr-head h2 { font-size: 40px; }
+body.is-desktop .mode-grid { grid-template-columns: repeat(4, 1fr); max-width: 1400px; }
+body.is-desktop .arena-grid { grid-template-columns: repeat(3, 1fr); max-width: 1200px; }
+body.is-desktop .arena-card { min-height: 140px; }
+body.is-desktop .screen-arenas { background: linear-gradient(180deg, rgba(4,4,8,.85), transparent 45%, rgba(4,4,8,.9)); display: flex; flex-direction: column; }
+body.is-desktop .screen-arenas .arena-grid { margin-top: auto; }
+body.is-desktop .char-card { width: 520px; }
+body.is-desktop .cc-face { width: 170px; height: 200px; }
+
+/* HUD: geniş ekran */
+body.is-desktop .hud-top { left: 40px; right: 40px; top: 24px; gap: 28px; }
+body.is-desktop .portrait { width: 78px; height: 78px; }
+body.is-desktop .hp { height: 28px; }
+body.is-desktop .name-row { font-size: 22px; }
+body.is-desktop .timer { font-size: 56px; min-width: 96px; }
+body.is-desktop .hud-bottom { left: 40px; right: 40px; bottom: 26px; }
+body.is-desktop .meter { width: 380px; }
+body.is-desktop .meter-bar { height: 16px; }

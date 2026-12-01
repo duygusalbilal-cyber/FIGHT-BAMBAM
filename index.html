@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#07070b">
+  <meta name="description" content="FIGHT BAMBAM — Türkçe seslendirmeli 3D dövüş oyunu">
+  <title>FIGHT BAMBAM</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="desktop/desktop.css">
+  <link rel="stylesheet" href="mobile/mobile.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/three/build/three.module.js",
+      "three/addons/": "./lib/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="stage"></div>
+    <div id="hud"></div>
+    <div id="touch"></div>
+    <div id="screens"></div>
+    <div id="toast"></div>
+    <div id="loading" class="visible">
+      <div class="logo"><span>FIGHT</span><b>BAMBAM</b></div>
+      <div class="load-bar"><div></div></div>
+      <div class="load-text">Yükleniyor…</div>
+    </div>
+  </div>
+  <noscript>Bu oyun için JavaScript gereklidir.</noscript>
+  <script>
+    // Eski tarayıcı uyarısı (importmap desteği yoksa)
+    if (!(HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
+      document.querySelector('.load-text').textContent = 'Tarayıcınız güncel değil. Lütfen Safari 16.4+, Chrome 89+ veya güncel bir tarayıcı kullanın.';
+    }
+  </script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

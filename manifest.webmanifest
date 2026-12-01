@@ -1,0 +1,11 @@
+{
+  "name": "FIGHT BAMBAM",
+  "short_name": "BAMBAM",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#07070b",
+  "theme_color": "#07070b",
+  "lang": "tr",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

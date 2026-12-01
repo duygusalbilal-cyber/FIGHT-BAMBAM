@@ -1,0 +1,114 @@
+/* Mobil sürüm düzeni: dokunmatik kontroller, dikey/yatay ekran, büyük butonlar */
+body.is-mobile .btn { min-height: 48px; font-size: 16px; }
+body.is-mobile .btn.small { min-height: 40px; }
+body.is-mobile .screen-main { display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(20px + var(--safe-b)); }
+body.is-mobile .menu-side { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(180deg, transparent, rgba(4,4,8,.85) 18%); padding: 40px 18px 8px; border-radius: 20px 20px 0 0; }
+body.is-mobile .menu-side .logo { text-align: center; }
+body.is-mobile .menu-side .logo span { font-size: 24px; letter-spacing: 8px; }
+body.is-mobile .menu-side .logo b { font-size: 50px; }
+body.is-mobile .menu-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+body.is-mobile .menu-list .btn { text-align: center; font-size: 15px; }
+body.is-mobile .menu-list .btn.primary { grid-column: 1 / -1; font-size: 19px; min-height: 58px; }
+body.is-mobile .menu-list .btn i { width: auto; margin-right: 6px; }
+body.is-mobile .menu-foot { text-align: center; font-size: 12px; }
+body.is-mobile.landscape .screen-main { justify-content: flex-start; align-items: stretch; padding: 0; }
+body.is-mobile.landscape .menu-side { max-width: 380px; height: 100%; border-radius: 0; justify-content: center; background: linear-gradient(90deg, rgba(4,4,8,.92), rgba(4,4,8,.6) 80%, transparent); padding: calc(10px + var(--safe-t)) 18px 10px calc(18px + var(--safe-l)); gap: 10px; }
+body.is-mobile.landscape .menu-side .logo b { font-size: 40px; }
+body.is-mobile.landscape .menu-list .btn { min-height: 42px; padding: 8px 10px; font-size: 14px; }
+
+body.is-mobile .screen:not(.screen-main):not(.overlay):not(.screen-title) { background: rgba(4,4,8,.86); }
+body.is-mobile .scr-head h2 { font-size: 22px; }
+body.is-mobile .mode-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+body.is-mobile .mode-card { min-height: 120px; padding: 12px; }
+body.is-mobile .m-name { font-size: 15px; } body.is-mobile .m-desc { font-size: 12px; }
+body.is-mobile.landscape .mode-grid { grid-template-columns: repeat(4, 1fr); }
+body.is-mobile .char-row { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scroll-snap-type: x mandatory; padding-bottom: 8px; touch-action: pan-x pan-y; }
+body.is-mobile .char-card { flex: 0 0 88%; scroll-snap-align: center; }
+body.is-mobile.landscape .char-card { flex: 0 0 48%; }
+body.is-mobile .cc-face { width: 110px; height: 130px; }
+body.is-mobile .cc-name { font-size: 22px; }
+body.is-mobile .screen-chars { display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(4,4,8,.8), transparent 25%, transparent 45%, rgba(4,4,8,.95)) !important; }
+body.is-mobile .screen-chars .char-row { margin-top: auto; }
+body.is-mobile .arena-grid { grid-template-columns: 1fr 1fr; }
+body.is-mobile .screen-arenas { display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(4,4,8,.8), transparent 30%, rgba(4,4,8,.92)) !important; }
+body.is-mobile .screen-arenas .arena-grid { margin-top: auto; }
+body.is-mobile .arena-card { min-height: 80px; padding: 12px; }
+body.is-mobile .set-row { grid-template-columns: 1fr 1fr 40px; }
+body.is-mobile .bind-grid { grid-template-columns: 1fr 90px 90px; }
+body.is-mobile .results-box, body.is-mobile .story-box { padding: 16px; gap: 8px; }
+body.is-mobile .r-title { font-size: 22px; } body.is-mobile .r-name { font-size: 26px; }
+body.is-mobile .r-winner canvas { width: 80px; height: 94px; }
+body.is-mobile .r-stats { font-size: 12px; }
+body.is-mobile .s-faces canvas { width: 90px; height: 105px; }
+body.is-mobile .s-text { font-size: 14px; min-height: 80px; }
+body.is-mobile.landscape .results-box { max-height: 96vh; overflow-y: auto; }
+body.is-mobile.landscape .r-stats tr:nth-child(n+5) { display: none; }
+
+/* ---- Dövüş: dikey ekran (oyun üstte, kontroller altta) ---- */
+body.is-mobile.portrait.fighting #stage { bottom: auto; height: 58%; }
+body.is-mobile.portrait.fighting #hud { bottom: auto; height: 58%; }
+body.is-mobile.portrait.fighting #touch { top: 58%; background: linear-gradient(180deg, #0b0b12, #050508); border-top: 1px solid rgba(255,255,255,.08); }
+body.is-mobile.portrait .hud-bottom { bottom: 6px; }
+
+/* HUD mobil ölçek */
+body.is-mobile .hud-top { gap: 6px; top: calc(6px + var(--safe-t)); left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); }
+body.is-mobile .portrait { width: 40px; height: 40px; border-radius: 7px; }
+body.is-mobile .hp { height: 15px; }
+body.is-mobile .name-row { font-size: 13px; }
+body.is-mobile .wins i { width: 9px; height: 9px; }
+body.is-mobile .timer { font-size: 28px; min-width: 48px; }
+body.is-mobile .pause-btn { display: block; }
+body.is-mobile .meter { width: 36vw; }
+body.is-mobile .meter-bar { height: 9px; }
+body.is-mobile .meter-label, body.is-mobile .meter-tags { display: none; }
+body.is-mobile .combo b { font-size: 40px; } body.is-mobile .combo span { font-size: 12px; }
+body.is-mobile .popup { font-size: 17px; }
+body.is-mobile .super-cut { height: 100px; } body.is-mobile .super-cut canvas { width: 86px; height: 86px; }
+body.is-mobile .banner .b-name { font-size: 34px; }
+body.is-mobile.landscape.fighting .hud-bottom { bottom: auto; top: calc(62px + var(--safe-t)); left: calc(56px + var(--safe-l)); right: calc(56px + var(--safe-r)); }
+body.is-mobile.landscape .meter { width: 26vw; }
+body.is-mobile .training-panel { top: auto; bottom: 4px; font-size: 11px; }
+
+/* ---- Dokunmatik kontroller ---- */
+.touchpad { position: absolute; inset: 0; pointer-events: none; }
+.stick-zone { position: absolute; left: 0; bottom: 0; width: 45%; height: 100%; pointer-events: auto; touch-action: none; }
+.stick-base { position: absolute; left: calc(18% + var(--safe-l)); top: 62%; width: calc(130px * var(--ctl-scale)); height: calc(130px * var(--ctl-scale)); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.06), rgba(255,255,255,.14)); border: 2px solid rgba(255,255,255,.25); transition: opacity .2s; opacity: .55; }
+.stick-base.active { opacity: 1; transition: none; }
+.stick-knob { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #bbb 40%, #666); box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+.btn-cluster { position: absolute; right: calc(10px + var(--safe-r)); bottom: calc(10px + var(--safe-b)); width: calc(260px * var(--ctl-scale)); height: calc(230px * var(--ctl-scale)); pointer-events: none; }
+.tbtn { position: absolute; width: calc(66px * var(--ctl-scale)); height: calc(66px * var(--ctl-scale)); border-radius: 50%; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none; font-weight: 900; font-size: calc(10px * var(--ctl-scale)); letter-spacing: .3px; text-align: center; color: #fff; text-shadow: 0 1px 3px #000; border: 2px solid rgba(255,255,255,.4); box-shadow: inset 0 -6px 12px rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.5); opacity: .85; transition: transform .06s; }
+.tbtn span { pointer-events: none; line-height: 1.05; }
+.tbtn.down { transform: scale(.88); opacity: 1; filter: brightness(1.4); }
+.b-lp { right: 30%; bottom: 36%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #c81a22); }
+.b-hp { right: 30%; bottom: 66%; background: radial-gradient(circle at 35% 30%, #ffb07a, #c8501a); }
+.b-lk { right: 2%; bottom: 22%; background: radial-gradient(circle at 35% 30%, #7ab0ff, #1a4ac8); }
+.b-hk { right: 2%; bottom: 52%; background: radial-gradient(circle at 35% 30%, #9a8aff, #4a2ac8); }
+.b-block { right: 58%; bottom: 6%; background: radial-gradient(circle at 35% 30%, #aaa, #444); width: calc(60px * var(--ctl-scale)); height: calc(60px * var(--ctl-scale)); }
+.b-dodge { right: 30%; bottom: 4%; background: radial-gradient(circle at 35% 30%, #8affc8, #1a8a5a); width: calc(54px * var(--ctl-scale)); height: calc(54px * var(--ctl-scale)); }
+.b-sp { right: 58%; bottom: 40%; background: radial-gradient(circle at 35% 30%, #8af0ff, #1a8aa8); width: calc(56px * var(--ctl-scale)); height: calc(56px * var(--ctl-scale)); opacity: .45; }
+.b-su { right: 58%; bottom: 72%; background: radial-gradient(circle at 35% 30%, #fff27a, #c89a1a); width: calc(56px * var(--ctl-scale)); height: calc(56px * var(--ctl-scale)); opacity: .35; }
+.b-sp.ready, .b-su.ready { opacity: 1; box-shadow: 0 0 18px currentColor, inset 0 -6px 12px rgba(0,0,0,.35); animation: glow .6s infinite alternate; }
+.b-su.ready { color: #fff; box-shadow: 0 0 22px #ffd23a; }
+
+/* Dikey ekranda kontrol alanı büyük ve rahat */
+body.portrait .touchpad.side-full .stick-zone { width: 50%; }
+body.portrait .touchpad.side-full .stick-base { left: 26%; top: 55%; }
+body.portrait .touchpad.side-full .btn-cluster { bottom: calc(14px + var(--safe-b)); right: calc(8px + var(--safe-r)); width: calc(250px * var(--ctl-scale)); height: calc(260px * var(--ctl-scale)); }
+
+/* İki kişilik bölünmüş ekran */
+.touchpad.compact .btn-cluster { width: calc(170px * var(--ctl-scale)); height: calc(170px * var(--ctl-scale)); }
+.touchpad.compact .tbtn { width: calc(50px * var(--ctl-scale)); height: calc(50px * var(--ctl-scale)); font-size: calc(8px * var(--ctl-scale)); }
+.touchpad.compact .stick-base { width: calc(100px * var(--ctl-scale)); height: calc(100px * var(--ctl-scale)); }
+.touchpad.side-left .stick-zone { width: 22%; }
+.touchpad.side-left .btn-cluster { right: auto; left: 24%; }
+.touchpad.side-right .stick-zone { left: auto; right: 0; width: 22%; }
+.touchpad.side-right .stick-base { left: 50%; }
+.touchpad.side-right .btn-cluster { right: 24%; }
+.touchpad.side-left .stick-base { left: 50%; }
+#touch.dual::after { content: ''; position: absolute; left: 50%; top: 15%; bottom: 0; width: 1px; background: rgba(255,255,255,.12); }
+
+body.is-mobile.landscape .arena-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+body.is-mobile.landscape .arena-card { min-height: 64px; padding: 8px 10px; }
+body.is-mobile.landscape .a-desc { display: none; }
+body.is-mobile.landscape .select-foot { margin-top: 8px; }
+body.is-mobile.landscape .scr-head { margin-bottom: 6px; }
