@@ -75,12 +75,13 @@ export class CameraDirector {
       // Yatay görüş açısına göre gereken mesafe (dikey ekranda otomatik uzaklaşır)
       const vfov = THREE.MathUtils.degToRad(cam.fov);
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-      const needHalf = sep / 2 + 1.25;
+      const narrow = aspect < 1.2;
+      const needHalf = sep / 2 + (narrow ? 0.8 : 1.15);
       let dist = needHalf / Math.tan(hfov / 2);
-      dist = THREE.MathUtils.clamp(dist, aspect < 1 ? 4.6 : 3.6, 13);
-      const sway = Math.sin(this.t * 0.35) * 0.25;
-      wantPos.set(mid + sway, 1.45 + maxY * 0.35 + (aspect < 1 ? 0.25 : 0), dist);
-      wantLook.set(mid, 1.08 + maxY * 0.45, 0);
+      dist = THREE.MathUtils.clamp(dist, narrow ? 3.0 : 3.4, 12);
+      const sway = Math.sin(this.t * 0.35) * 0.2;
+      wantPos.set(mid + sway, 1.5 + maxY * 0.35, dist);
+      wantLook.set(mid, (narrow ? 1.2 : 1.1) + maxY * 0.45, 0);
       // Sahne kenarında kamerayı sınırla
       if (arena) {
         const lim = arena.half + 1.2;

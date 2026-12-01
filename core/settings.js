@@ -1,5 +1,5 @@
 // Ayarlar ve kalıcı veri (localStorage) yönetimi
-const KEY = 'fightbambam.settings.v1';
+const KEY = 'fightbambam.settings.v2';
 const SAVE_KEY = 'fightbambam.save.v1';
 
 export const isMobile = (() => {
@@ -9,10 +9,11 @@ export const isMobile = (() => {
 })();
 
 export const QUALITY_PRESETS = {
-  low:    { label: 'Düşük',  pixelRatio: 0.75, shadows: false, shadowSize: 512,  bloom: false, msaa: 0, grade: true,  trails: false, particles: 0.4, envDetail: 0 },
-  medium: { label: 'Orta',   pixelRatio: 1.0,  shadows: true,  shadowSize: 1024, bloom: true,  msaa: 0, grade: true,  trails: true,  particles: 0.7, envDetail: 1 },
-  high:   { label: 'Yüksek', pixelRatio: 1.5,  shadows: true,  shadowSize: 2048, bloom: true,  msaa: 4, grade: true,  trails: true,  particles: 1.0, envDetail: 2 },
-  ultra:  { label: 'Ultra',  pixelRatio: 2.0,  shadows: true,  shadowSize: 4096, bloom: true,  msaa: 8, grade: true,  trails: true,  particles: 1.3, envDetail: 3 },
+  // pixelRatio: cihazın piksel yoğunluğu bu değerle sınırlanır (telefonlarda 3'e kadar çıkar)
+  low:    { label: 'Düşük',  pixelRatio: 1.25, shadows: false, shadowSize: 512,  bloom: false, msaa: 0, fxaa: true,  trails: false, particles: 0.4, envDetail: 0 },
+  medium: { label: 'Orta',   pixelRatio: 1.75, shadows: true,  shadowSize: 1024, bloom: true,  msaa: 0, fxaa: true,  trails: true,  particles: 0.7, envDetail: 1 },
+  high:   { label: 'Yüksek', pixelRatio: 2.0,  shadows: true,  shadowSize: 2048, bloom: true,  msaa: 4, fxaa: false, trails: true,  particles: 1.0, envDetail: 2 },
+  ultra:  { label: 'Ultra',  pixelRatio: 3.0,  shadows: true,  shadowSize: 4096, bloom: true,  msaa: 8, fxaa: false, trails: true,  particles: 1.3, envDetail: 3 },
 };
 
 const DEFAULTS = {

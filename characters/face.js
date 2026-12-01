@@ -88,9 +88,11 @@ export function buildFaceFromPhoto(img, crop) {
   mx.beginPath(); mx.arc(0, 0, GUIDE.ry * 1.05, 0, Math.PI * 2); mx.fill();
   mx.restore();
   // Kenar geçişinde fotoğraf rengini vücut tonuna yaklaştırmak için zemin
+  // Fotoğrafın kapsamadığı alanlar siyah değil, örneklenen ten rengiyle dolsun
   const out = document.createElement('canvas'); out.width = FACE_TEX_W; out.height = FACE_TEX_H;
   const ox = out.getContext('2d');
-  ox.drawImage(c, 0, 0);
+  ox.fillStyle = '#' + skin.getHexString(); ox.fillRect(0, 0, out.width, out.height);
+  drawCropped(ox, img, crop);
   ox.globalCompositeOperation = 'destination-in';
   ox.drawImage(m, 0, 0);
 

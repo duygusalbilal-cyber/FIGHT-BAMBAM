@@ -72,7 +72,7 @@ body.is-mobile .training-panel { top: auto; bottom: 4px; font-size: 11px; }
 /* ---- Dokunmatik kontroller ---- */
 .touchpad { position: absolute; inset: 0; pointer-events: none; }
 .stick-zone { position: absolute; left: 0; bottom: 0; width: 45%; height: 100%; pointer-events: auto; touch-action: none; }
-.stick-base { position: absolute; left: calc(18% + var(--safe-l)); top: 62%; width: calc(130px * var(--ctl-scale)); height: calc(130px * var(--ctl-scale)); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.06), rgba(255,255,255,.14)); border: 2px solid rgba(255,255,255,.25); transition: opacity .2s; opacity: .55; }
+.stick-base { position: absolute; left: calc(24px + var(--safe-l) + 65px * var(--ctl-scale)); top: 62%; width: calc(130px * var(--ctl-scale)); height: calc(130px * var(--ctl-scale)); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.06), rgba(255,255,255,.14)); border: 2px solid rgba(255,255,255,.25); transition: opacity .2s; opacity: .55; }
 .stick-base.active { opacity: 1; transition: none; }
 .stick-knob { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #bbb 40%, #666); box-shadow: 0 4px 14px rgba(0,0,0,.6); }
 .btn-cluster { position: absolute; right: calc(10px + var(--safe-r)); bottom: calc(10px + var(--safe-b)); width: calc(260px * var(--ctl-scale)); height: calc(230px * var(--ctl-scale)); pointer-events: none; }
@@ -92,7 +92,7 @@ body.is-mobile .training-panel { top: auto; bottom: 4px; font-size: 11px; }
 
 /* Dikey ekranda kontrol alanı büyük ve rahat */
 body.portrait .touchpad.side-full .stick-zone { width: 50%; }
-body.portrait .touchpad.side-full .stick-base { left: 26%; top: 55%; }
+body.portrait .touchpad.side-full .stick-base { left: calc(20px + var(--safe-l) + 65px * var(--ctl-scale)); top: 55%; }
 body.portrait .touchpad.side-full .btn-cluster { bottom: calc(14px + var(--safe-b)); right: calc(8px + var(--safe-r)); width: calc(250px * var(--ctl-scale)); height: calc(260px * var(--ctl-scale)); }
 
 /* İki kişilik bölünmüş ekran */

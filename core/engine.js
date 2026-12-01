@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Settings, QUALITY_PRESETS, isMobile } from './settings.js';
 
@@ -88,7 +89,7 @@ export class Engine {
   applyQuality() {
     const p = Settings.preset();
     this.preset = p;
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? Math.min(p.pixelRatio, 2) : p.pixelRatio);
+    const dpr = Math.min(window.devicePixelRatio || 1, p.pixelRatio);
     this.renderer.setPixelRatio(dpr);
     this.renderer.shadowMap.enabled = p.shadows;
     this.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
@@ -115,6 +116,11 @@ export class Engine {
     }
     this.outputPass = new OutputPass();
     this.composer.addPass(this.outputPass);
+    this.fxaaPass = null;
+    if (p.fxaa) {
+      this.fxaaPass = new ShaderPass(FXAAShader);
+      this.composer.addPass(this.fxaaPass);
+    }
     this.gradePass = new ShaderPass(GradeShader);
     this.composer.addPass(this.gradePass);
     if (this._grade) this.setGrade(this._grade);
@@ -144,6 +150,10 @@ export class Engine {
     if (this.composer) {
       this.composer.setPixelRatio(this.renderer.getPixelRatio());
       this.composer.setSize(w, h);
+      if (this.fxaaPass) {
+        const pr = this.renderer.getPixelRatio();
+        this.fxaaPass.material.uniforms.resolution.value.set(1 / (w * pr), 1 / (h * pr));
+      }
     }
   }
 
@@ -163,12 +173,12 @@ export class Engine {
     this.fps = Math.round(1 / Math.max(avg, 0.001));
     if (!Settings.get('autoQuality') || this.frameTimes.length < 60) return;
     const cap = Settings.get('fpsCap') || 60;
-    const target = Math.min(cap, 60) * 0.72;
-    if (this.fps < target) this.lowFrames++; else this.lowFrames = Math.max(0, this.lowFrames - 2);
-    if (this.lowFrames > 180) {
+    const target = Math.min(cap, 60) * 0.6;
+    if (this.fps < target) this.lowFrames++; else this.lowFrames = Math.max(0, this.lowFrames - 3);
+    if (this.lowFrames > 360) {
       const order = ['low', 'medium', 'high', 'ultra'];
       const i = order.indexOf(Settings.get('quality'));
-      if (i > 0) {
+      if (i > 1) {
         Settings.set('quality', order[i - 1]);
         if (this.onAutoDowngrade) this.onAutoDowngrade(QUALITY_PRESETS[order[i - 1]].label);
       }

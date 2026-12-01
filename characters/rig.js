@@ -189,7 +189,7 @@ export function buildFighterModel(def) {
   neck.position.y = 0.11 * H; J.neck.add(neck);
 
   // ---- Kafa ----
-  const hr = 0.104 * H;
+  const hr = 0.112 * H; // okunabilirlik için gerçek orandan ~%8 büyük
   const headGroup = new THREE.Group();
   headGroup.position.y = 0.09 * H;
   J.head.add(headGroup);

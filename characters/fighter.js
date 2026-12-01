@@ -97,8 +97,10 @@ export class Fighter {
   get grounded() { return this.y <= 0.0001; }
   get isAttacking() { return this.state === 'attack'; }
 
+  // Karakter rakibe bakar ama gövde kameraya ¾ açıyla döner (yüz görünsün diye)
   applyFacing() {
-    this.root.rotation.y = (this.facing > 0 ? Math.PI / 2 : -Math.PI / 2) + this.yaw;
+    const toCam = this.facing > 0 ? -0.3 : 0.3;
+    this.root.rotation.y = (this.facing > 0 ? Math.PI / 2 : -Math.PI / 2) + toCam + this.yaw;
   }
 
   setState(s, blend = 5) {
@@ -437,6 +439,14 @@ export class Fighter {
 
     const C = this.cur, J = this.J;
     for (const j of JOINTS) J[j].rotation.set(C[j][0], C[j][1], C[j][2]);
+    // Baş ve boyun kameraya doğru hafif döner: yüz ¾ açıdan net görünür
+    const camSign = this.mirror ? 1 : -1;
+    const lying = this.state === 'knockdown' || this.state === 'ko' || this.state === 'airhit';
+    if (!lying) {
+      J.neck.rotation.y += camSign * 0.2;
+      J.head.rotation.y += camSign * 0.25;
+      J.chest.rotation.y += camSign * 0.08;
+    }
     // Prosedürel katmanlar: nefes, sendeleme, sallanma
     const t = this.time;
     const idleLike = ['idle', 'block', 'crouch', 'walk', 'menu', 'crouchBlock'].includes(this.state);
